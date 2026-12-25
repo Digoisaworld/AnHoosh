@@ -91,6 +91,7 @@ jobs:
           curl -fsS http://localhost:8080/healthz
           docker compose exec -T hoosh-api node -e "fetch('http://127.0.0.1:4008/health/db').then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())}).catch(()=>process.exit(1))"
           docker compose exec -T db psql -U anhoosh -d anhoosh -Atc "SELECT version FROM schema_migrations WHERE version='004_anhoosh_identity'" | grep -q 004_anhoosh_identity
+          docker compose exec -T db psql -U anhoosh -d anhoosh -Atc "SELECT 1 FROM ai_prompt_versions p JOIN ai_workflows w ON w.id=p.workflow_id WHERE w.code='hoosh.chat' AND p.system_prompt LIKE 'You are AnHoosh%' LIMIT 1" | grep -q 1
           TOKEN=$(curl -fsS -X POST http://localhost:8080/api/auth/guest | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).accessToken')
           curl -sS -D /tmp/anhoosh-oauth-headers -o /dev/null http://localhost:8080/api/auth/google
           grep -qi "Location: https://accounts.google.com/o/oauth2/v2/auth" /tmp/anhoosh-oauth-headers
