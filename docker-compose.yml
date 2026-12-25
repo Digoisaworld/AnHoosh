@@ -110,8 +110,30 @@ services:
         condition: service_healthy
     networks: [anhoosh]
 
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["production"]
+    restart: unless-stopped
+    environment:
+      ANHOOSH_DOMAIN: ${ANHOOSH_DOMAIN:?Set ANHOOSH_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - anhoosh_caddy_data:/data
+      - anhoosh_caddy_config:/config
+    depends_on:
+      web:
+        condition: service_started
+    networks: [anhoosh]
+
 volumes:
   anhoosh_postgres:
+  anhoosh_caddy_data:
+  anhoosh_caddy_config:
 
 networks:
   anhoosh:
