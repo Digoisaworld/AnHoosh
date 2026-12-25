@@ -23,6 +23,15 @@ jobs:
         run: |
           node --check scripts/bootstrap-production.mjs
           bash -n scripts/backup-db.sh scripts/deploy.sh
+          tmpdir=$(mktemp -d)
+          cp .env.example "$tmpdir/.env.example"
+          printf "anhoosh.example.test\\nci-client-id\\nci-client-secret\\n" | (cd "$tmpdir" && node "$GITHUB_WORKSPACE/scripts/bootstrap-production.mjs")
+          test -f "$tmpdir/.env"
+          test "$(stat -c %a "$tmpdir/.env")" = "600"
+          grep -q "^GOOGLE_REDIRECT_URI=https://anhoosh.example.test/api/auth/google/callback$" "$tmpdir/.env"
+          grep -q "^OAUTH_COOKIE_SECURE=true$" "$tmpdir/.env"
+          ! grep -q "replace-with" "$tmpdir/.env"
+          rm -rf "$tmpdir"
       - name: Build responsive web app
         run: pnpm --filter @anhoosh/web build
       - name: Build mobile web shell
