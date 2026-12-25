@@ -18,6 +18,7 @@ services:
     networks: [anhoosh]
 
   hoosh-api:
+    image: anhoosh-api:local
     build:
       context: .
       dockerfile: services/hoosh/Dockerfile
@@ -57,6 +58,7 @@ services:
     networks: [anhoosh]
 
   hoosh-worker:
+    image: anhoosh-api:local
     build:
       context: .
       dockerfile: services/hoosh/Dockerfile
@@ -79,6 +81,7 @@ services:
     networks: [anhoosh]
 
   hoosh-media-worker:
+    image: anhoosh-api:local
     build:
       context: .
       dockerfile: services/hoosh/Dockerfile
@@ -95,6 +98,7 @@ services:
     networks: [anhoosh]
 
   web:
+    image: anhoosh-web:local
     build:
       context: .
       dockerfile: apps/web/Dockerfile

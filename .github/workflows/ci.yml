@@ -37,6 +37,43 @@ jobs:
           HOOSH_INTERNAL_TOKEN: ci-internal-token-which-is-long-enough
         run: docker compose config --quiet
       - name: Build web container
-        run: docker build -f apps/web/Dockerfile -t anhoosh-web:ci .
+        run: docker build -f apps/web/Dockerfile -t anhoosh-web:local .
       - name: Build API container
-        run: docker build -f services/hoosh/Dockerfile -t anhoosh-api:ci .
+        run: docker build -f services/hoosh/Dockerfile -t anhoosh-api:local .
+      - name: Smoke test isolated stack, guest chat and media authorization
+        env:
+          POSTGRES_DB: anhoosh
+          POSTGRES_USER: anhoosh
+          POSTGRES_PASSWORD: ci-url-safe-password-1234567890
+          ANHOOSH_HTTP_PORT: "8080"
+          CORS_ORIGIN: http://localhost:8080
+          IDENTITY_ISSUER: anhoosh
+          IDENTITY_AUDIENCE: anhoosh
+          GOOGLE_CLIENT_ID: ci-client-id
+          GOOGLE_CLIENT_SECRET: ci-client-secret
+          GOOGLE_REDIRECT_URI: http://localhost:8080/api/auth/google/callback
+          FRONTEND_ORIGIN: http://localhost:8080
+          OAUTH_STATE_SECRET: ci-oauth-state-secret-which-is-long-enough
+          OAUTH_COOKIE_SECURE: "false"
+          HOOSH_INTERNAL_TOKEN: ci-internal-token-which-is-long-enough
+          HOOSH_WORKER_ENABLED: "false"
+          HOOSH_MEDIA_WORKER_ENABLED: "false"
+        run: |
+          openssl genpkey -algorithm Ed25519 -out /tmp/anhoosh-private.pem
+          IDENTITY_PRIVATE_KEY_B64=$(openssl pkcs8 -topk8 -nocrypt -in /tmp/anhoosh-private.pem -outform DER | base64 -w0)
+          IDENTITY_PUBLIC_KEY_B64=$(openssl pkey -in /tmp/anhoosh-private.pem -pubout -outform DER | base64 -w0)
+          export IDENTITY_PRIVATE_KEY_B64 IDENTITY_PUBLIC_KEY_B64
+          docker compose up -d --no-build
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://localhost:8080/healthz >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS http://localhost:8080/healthz
+          docker compose exec -T hoosh-api node -e "fetch('http://127.0.0.1:4008/health/db').then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())}).catch(()=>process.exit(1))"
+          docker compose exec -T db psql -U anhoosh -d anhoosh -Atc "SELECT version FROM schema_migrations WHERE version='004_anhoosh_identity'" | grep -q 004_anhoosh_identity
+          TOKEN=$(curl -fsS -X POST http://localhost:8080/api/auth/guest | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).accessToken')
+          curl -fsS -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/auth/me >/dev/null
+          curl -fsS -X POST http://localhost:8080/api/v1/hoosh/conversations -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"title":"CI guest chat"}' >/dev/null
+          MEDIA_STATUS=$(curl -s -o /tmp/anhoosh-media-response.json -w "%{http_code}" -X POST http://localhost:8080/api/v1/hoosh/media -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"mode":"image","model":"ci-test","prompt":"test"}')
+          test "$MEDIA_STATUS" = "403"
+          docker compose down -v
