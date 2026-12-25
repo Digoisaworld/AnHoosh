@@ -72,6 +72,9 @@ jobs:
           docker compose exec -T hoosh-api node -e "fetch('http://127.0.0.1:4008/health/db').then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())}).catch(()=>process.exit(1))"
           docker compose exec -T db psql -U anhoosh -d anhoosh -Atc "SELECT version FROM schema_migrations WHERE version='004_anhoosh_identity'" | grep -q 004_anhoosh_identity
           TOKEN=$(curl -fsS -X POST http://localhost:8080/api/auth/guest | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).accessToken')
+          curl -sS -D /tmp/anhoosh-oauth-headers -o /dev/null http://localhost:8080/api/auth/google
+          grep -qi "Location: https://accounts.google.com/o/oauth2/v2/auth" /tmp/anhoosh-oauth-headers
+          grep -qi "anhoosh_oauth_state=" /tmp/anhoosh-oauth-headers
           curl -fsS -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/auth/me >/dev/null
           curl -fsS -X POST http://localhost:8080/api/v1/hoosh/conversations -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"title":"CI guest chat"}' >/dev/null
           MEDIA_STATUS=$(curl -s -o /tmp/anhoosh-media-response.json -w "%{http_code}" -X POST http://localhost:8080/api/v1/hoosh/media -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"mode":"image","model":"ci-test","prompt":"test"}')
