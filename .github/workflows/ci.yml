@@ -25,3 +25,18 @@ jobs:
         run: pnpm --filter @anhoosh/mobile build
       - name: Build API and workers
         run: pnpm --filter @anhoosh/hoosh-service build
+      - name: Validate Docker Compose configuration
+        env:
+          POSTGRES_PASSWORD: ci-url-safe-password-1234567890
+          IDENTITY_PRIVATE_KEY_B64: ci-private-key-placeholder
+          IDENTITY_PUBLIC_KEY_B64: ci-public-key-placeholder
+          GOOGLE_CLIENT_ID: ci-client-id
+          GOOGLE_CLIENT_SECRET: ci-client-secret
+          GOOGLE_REDIRECT_URI: https://example.test/api/auth/google/callback
+          OAUTH_STATE_SECRET: ci-oauth-state-secret-which-is-long-enough
+          HOOSH_INTERNAL_TOKEN: ci-internal-token-which-is-long-enough
+        run: docker compose config --quiet
+      - name: Build web container
+        run: docker build -f apps/web/Dockerfile -t anhoosh-web:ci .
+      - name: Build API container
+        run: docker build -f services/hoosh/Dockerfile -t anhoosh-api:ci .
