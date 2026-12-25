@@ -5,6 +5,14 @@ import "./index.css";
 
 const API_BASE = (import.meta.env.VITE_HOOSH_API_URL || "/api").replace(/\/$/, "");
 
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch((error) => {
+      console.error("AnHoosh PWA service worker registration failed", error);
+    });
+  });
+}
+
 function tokenExpired(token: string) {
   try {
     const encoded = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
