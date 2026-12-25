@@ -3,6 +3,7 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
 COPY services/hoosh/package.json services/hoosh/package.json
 COPY services/hoosh/tsconfig.json services/hoosh/tsconfig.json
 RUN pnpm install --no-frozen-lockfile --ignore-scripts --filter @anhoosh/hoosh-service...
