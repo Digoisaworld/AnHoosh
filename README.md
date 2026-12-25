@@ -5,7 +5,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 ## Repository layout
 
 - `apps/web`: independent responsive web application (React + Vite).
-- `apps/mobile`: independent mobile-first web shell (React + Vite), prepared for PWA/Capacitor work; this is not yet a native Android/iOS binary.
+- `apps/mobile`: independent mobile-first web app with an installable PWA shell; this is not yet a native Android/iOS binary.
 - `services/hoosh`: independent Fastify API and background workers.
 - `databases/hoosh`: Hoosh database initialization scripts.
 - `infrastructure/nginx`: standalone web/API reverse proxy.
@@ -21,6 +21,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 - Google OAuth authorization-code flow, one-time code exchange, Ed25519 JWT issuance and backend media authorization are implemented; credentials and signing keys still need to be supplied through environment variables.
 - Production deployment is intentionally blocked until standalone identity keys and internal service token are configured.
 - Media jobs currently store output bytes in PostgreSQL; object storage is a later hardening task.
+- Mobile web app now includes a web manifest, install metadata, app icons and a conservative service worker. API requests are never cached; offline mode only provides the app shell, not AI functionality.
 
 ## Requirements
 
@@ -36,6 +37,12 @@ pnpm --filter @anhoosh/web build
 pnpm --filter @anhoosh/mobile build
 pnpm --filter @anhoosh/hoosh-service build
 ```
+
+## Mobile PWA
+
+Build the installable mobile web app with `pnpm --filter @anhoosh/mobile build`. Publish the resulting `apps/mobile/dist` directory on an HTTPS origin. Open that origin in Android Chrome and choose **Install app** / **Add to Home screen**. The service worker caches only the shell and static assets; it deliberately does not cache authenticated API responses, tokens, chats, or generated media. This PWA is not an APK/IPA; native packaging with Capacitor remains a later release step.
+
+The mobile app currently shares the independent AnHoosh API. Before enabling Google sign-in on a separately hosted mobile origin, configure the OAuth callback return-origin policy for that origin; do not weaken OAuth state validation or accept arbitrary redirect URLs.
 
 ## Production deployment
 
@@ -73,3 +80,7 @@ The API refuses production startup without the identity verification key and int
 - Authorization must be checked in API routes, not only in the browser UI.
 
 Public chat uses short-lived guest identities. Media generation and media retrieval reject guest identities in the API and require a Google-authenticated account. The frontend repeats the check for usability, but the backend is authoritative.
+
+## Remaining production gates
+
+A successful CI build is not a live deployment. The following external inputs/actions are still required: make this repository private if that is the intended access policy; choose and point the independent domain's DNS to a dedicated VPS; create Google OAuth web credentials for that domain; enter secrets only in the bootstrap prompt on that VPS; deploy and verify HTTPS/OAuth; and add a real AI provider key/model before turning on chat. Media generation remains disabled until its model/capability policy is configured and tested. The original `Digoisaworld/Anpardaz-platform` repository and its production VPS must remain untouched.
