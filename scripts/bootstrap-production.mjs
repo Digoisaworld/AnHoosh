@@ -15,7 +15,10 @@ const template = readFileSync(`${root}/.env.example`, "utf8");
 const rl = createInterface({ input: stdin, output: stdout });
 try {
   const domainInput = (await rl.question("Public domain (without https://): ")).trim().toLowerCase();
-  const domain = domainInput.replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+  let domain = domainInput;
+  if (domain.startsWith("https://")) domain = domain.slice(8);
+  else if (domain.startsWith("http://")) domain = domain.slice(7);
+  if (domain.endsWith("/")) domain = domain.slice(0, -1);
   if (!domain || /[^a-z0-9.-]/.test(domain) || !domain.includes(".")) throw new Error("A valid public domain is required.");
   const clientId = (await rl.question("Google OAuth Client ID: ")).trim();
   const clientSecret = (await rl.question("Google OAuth Client Secret: ")).trim();
