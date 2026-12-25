@@ -52,7 +52,7 @@ function cookieHeader(value: string, maxAge: number) {
   return `${stateCookie}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-function issueAccessToken(claims: Omit<AuthClaims, "iss" | "aud" | "iat" | "exp">) {
+function issueAccessToken(claims: Omit<AuthClaims, "iss" | "aud" | "iat" | "exp">, lifetimeSeconds = 3600) {
   const encodedKey = required("IDENTITY_PRIVATE_KEY_B64");
   const privateKey = createPrivateKey({
     key: Buffer.from(encodedKey, "base64"),
@@ -66,7 +66,7 @@ function issueAccessToken(claims: Omit<AuthClaims, "iss" | "aud" | "iat" | "exp"
     iss: process.env.IDENTITY_ISSUER ?? "anhoosh",
     aud: process.env.IDENTITY_AUDIENCE ?? "anhoosh",
     iat: now,
-    exp: now + 3600,
+    exp: now + lifetimeSeconds,
   }));
   const input = `${header}.${payload}`;
   const signature = signData(null, Buffer.from(input), privateKey).toString("base64url");
