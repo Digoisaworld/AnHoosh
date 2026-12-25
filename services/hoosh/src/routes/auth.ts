@@ -109,9 +109,9 @@ export function registerAuthRoutes(app: FastifyInstance, pool: Pool) {
       email: "guest@anonymous.invalid",
       role: "guest",
       accountType: "guest",
-    });
+    }, 86400);
     reply.header("Cache-Control", "no-store");
-    return { accessToken, tokenType: "Bearer", expiresIn: 3600, accountType: "guest" };
+    return { accessToken, tokenType: "Bearer", expiresIn: 86400, accountType: "guest" };
   });
 
   app.get("/api/auth/google", async (_request, reply) => {

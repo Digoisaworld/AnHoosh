@@ -5,6 +5,17 @@ import "./index.css";
 
 const API_BASE = (import.meta.env.VITE_HOOSH_API_URL || "/api").replace(/\/$/, "");
 
+function tokenExpired(token: string) {
+  try {
+    const encoded = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded));
+    return typeof claims.exp !== "number" || claims.exp * 1000 <= Date.now() + 30000;
+  } catch {
+    return true;
+  }
+}
+
 function App() {
   const [ready, setReady] = useState(false);
   const handleAuthRequired = () => window.location.assign(`${API_BASE}/auth/google`);
@@ -32,6 +43,10 @@ function App() {
             const query = params.toString();
             history.replaceState({}, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
           }
+        }
+        for (const key of ["anhoosh:accessToken", "anhoosh:guestToken"]) {
+          const token = localStorage.getItem(key);
+          if (token && tokenExpired(token)) localStorage.removeItem(key);
         }
         if (!localStorage.getItem("anhoosh:accessToken") && !localStorage.getItem("anhoosh:guestToken")) {
           const response = await fetch(`${API_BASE}/auth/guest`, { method: "POST" });

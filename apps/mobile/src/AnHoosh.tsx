@@ -843,7 +843,7 @@ export default function AnHooshScreen({ onBack }: { onBack: () => void }) {
         {/* ── HEADER ── */}
         <header style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 14px", background:"var(--ah-surface)", borderBottom:"1px solid var(--ah-border)", flexShrink:0 }}>
           <button onClick={onBack} style={{ display:"flex",alignItems:"center",gap:4,background:"var(--ah-card)",border:"1px solid var(--ah-border)",borderRadius:11,padding:"6px 10px",cursor:"pointer",color:"var(--ah-muted)",fontSize:11,fontWeight:700,fontFamily:"Vazirmatn",flexShrink:0 }}>
-            <Ic n="back" s={13}/><span>آن‌پرداز</span>
+            <span>آن هوش</span>
           </button>
 
           {/* Model selector — center, always visible */}

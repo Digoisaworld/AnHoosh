@@ -694,7 +694,6 @@ const AH_TABS: { id:AhTab; label:string; icon:string }[] = [
 // MAIN SCREEN
 // ══════════════════════════════════════════════════════════════════
 export default function WebHooshProduction({ onNavigate, onAuthRequired }: { onNavigate: (p: WebPage) => void; onAuthRequired: () => void }) {
-  const onBack = () => onNavigate("home");
   const loggedIn = Boolean(authToken());
   const [tab, setTab]               = useState<AhTab>("home");
   const [modelId, setModelId]       = useState("");
@@ -710,6 +709,7 @@ export default function WebHooshProduction({ onNavigate, onAuthRequired }: { onN
   const [runtimeError, setRuntimeError] = useState("");
   const [projectBusy, setProjectBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const onBack = () => { setTab("home"); setMessages([]); setInput(""); setActiveMode(null); setActiveProjectId(null); setActiveConversationId(null); };
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -906,7 +906,7 @@ export default function WebHooshProduction({ onNavigate, onAuthRequired }: { onN
         {/* ── HEADER ── */}
         <header style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 14px", background:"var(--ah-surface)", borderBottom:"1px solid var(--ah-border)", flexShrink:0 }}>
           <button onClick={onBack} style={{ display:"flex",alignItems:"center",gap:4,background:"var(--ah-card)",border:"1px solid var(--ah-border)",borderRadius:11,padding:"6px 10px",cursor:"pointer",color:"var(--ah-muted)",fontSize:11,fontWeight:700,fontFamily:"Vazirmatn",flexShrink:0 }}>
-            <Ic n="back" s={13}/><span>آن‌پرداز</span>
+            <span>آن هوش</span>
           </button>
 
           {/* Model selector — center, always visible */}

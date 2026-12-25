@@ -46,7 +46,7 @@ export function verifyIdentityToken(token: string): AuthClaims | null {
       claims.aud !== (process.env.IDENTITY_AUDIENCE ?? "anhoosh") ||
       claims.exp <= now ||
       claims.iat > now + 60 ||
-      claims.exp > claims.iat + 7200 ||
+      claims.exp > claims.iat + (claims.accountType === "guest" ? 86400 : 7200) ||
       !claims.sub ||
       !claims.role
     ) return null;
