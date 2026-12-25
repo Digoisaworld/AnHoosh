@@ -46,7 +46,7 @@ try {
   }
   writeFileSync(envPath, output, { mode: 0o600, flag: force ? "w" : "wx" });
   chmodSync(envPath, 0o600);
-  console.log("\\n.env created with mode 600.");
+  console.log(".env created with mode 600.");
   console.log(`Google authorized redirect URI: https://${domain}/api/auth/google/callback`);
   console.log("Keep .env private. Never paste it into chat or commit it to Git.");
   console.log("AI workers remain disabled until provider credentials and model policies are verified.");
