@@ -25,9 +25,11 @@ jobs:
           bash -n scripts/backup-db.sh scripts/deploy.sh
           tmpdir=$(mktemp -d)
           cp .env.example "$tmpdir/.env.example"
-          printf "anhoosh.example.test\\nci-client-id\\nci-client-secret\\n" | (cd "$tmpdir" && node "$GITHUB_WORKSPACE/scripts/bootstrap-production.mjs")
+          printf "anhoosh.example.test\\nci@example.test\\nci-client-id\\nci-client-secret\\n" | (cd "$tmpdir" && node "$GITHUB_WORKSPACE/scripts/bootstrap-production.mjs")
           test -f "$tmpdir/.env"
           test "$(stat -c %a "$tmpdir/.env")" = "600"
+          grep -q "^ANHOOSH_DOMAIN=anhoosh.example.test$" "$tmpdir/.env"
+          grep -q "^ACME_EMAIL=ci@example.test$" "$tmpdir/.env"
           grep -q "^GOOGLE_REDIRECT_URI=https://anhoosh.example.test/api/auth/google/callback$" "$tmpdir/.env"
           grep -q "^OAUTH_COOKIE_SECURE=true$" "$tmpdir/.env"
           ! grep -q "replace-with" "$tmpdir/.env"
@@ -59,6 +61,8 @@ jobs:
           POSTGRES_USER: anhoosh
           POSTGRES_PASSWORD: ci-url-safe-password-1234567890
           ANHOOSH_HTTP_PORT: "8080"
+          ANHOOSH_DOMAIN: example.test
+          ACME_EMAIL: ci@example.test
           CORS_ORIGIN: http://localhost:8080
           IDENTITY_ISSUER: anhoosh
           IDENTITY_AUDIENCE: anhoosh

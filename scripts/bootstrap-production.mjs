@@ -27,6 +27,8 @@ try {
   else if (domain.startsWith("http://")) domain = domain.slice(7);
   if (domain.endsWith("/")) domain = domain.slice(0, -1);
   if (!domain || /[^a-z0-9.-]/.test(domain) || !domain.includes(".")) throw new Error("A valid public domain is required.");
+  const acmeEmail = await ask("Email for HTTPS certificate notices: ");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(acmeEmail)) throw new Error("A valid certificate contact email is required.");
   const clientId = await ask("Google OAuth Client ID: ");
   const clientSecret = await ask("Google OAuth Client Secret: ");
   if (!clientId || !clientSecret) throw new Error("Google OAuth Client ID and Client Secret are required.");
@@ -35,6 +37,8 @@ try {
   const publicB64 = publicKey.export({ format: "der", type: "spki" }).toString("base64");
   const replacements = {
     POSTGRES_PASSWORD: randomBytes(36).toString("base64url"),
+    ANHOOSH_DOMAIN: domain,
+    ACME_EMAIL: acmeEmail,
     CORS_ORIGIN: `https://${domain}`,
     IDENTITY_PRIVATE_KEY_B64: privateB64,
     IDENTITY_PUBLIC_KEY_B64: publicB64,

@@ -11,7 +11,7 @@ if docker compose ps --status running --services | grep -qx db; then
 fi
 git pull --ff-only origin main
 docker compose build
-docker compose up -d --remove-orphans
+docker compose --profile production up -d --remove-orphans
 WEB_BIND="$(docker compose port web 80)"
 for attempt in $(seq 1 40); do
   if curl -fsS "http://${WEB_BIND}/healthz" >/dev/null; then
