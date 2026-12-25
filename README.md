@@ -41,9 +41,9 @@ pnpm --filter @anhoosh/hoosh-service build
 
 1. Provision a separate VPS for AnHoosh. Do not reuse the AnPardaz production database, Docker network, or `.env`.
 2. Install Docker Engine with the Compose plugin and Git on the VPS. Caddy runs as an isolated production-profile container. Allow inbound TCP 80/443; keep PostgreSQL private.
-3. Clone this repository and run `node scripts/bootstrap-production.mjs`. It generates independent Ed25519 signing keys and strong random secrets, asks for the domain and Google OAuth credentials, and writes `.env` with mode `0600`.
+3. Clone this repository and run `node scripts/bootstrap-production.mjs`. It generates independent Ed25519 signing keys and strong random secrets, asks for the domain, certificate contact email, and Google OAuth credentials, and writes `.env` with mode `0600`.
 4. In Google Cloud Console, register the exact redirect URI printed by the bootstrap script. Configure the OAuth consent screen and authorized domain.
-5. Copy `infrastructure/Caddyfile` to your Caddy configuration and set `ANHOOSH_DOMAIN` and `ACME_EMAIL`. Caddy terminates HTTPS and proxies to the loopback-only web port.
+5. The bootstrap script writes `ANHOOSH_DOMAIN` and `ACME_EMAIL`; the production Compose profile starts the bundled Caddy container, which obtains TLS certificates and proxies HTTPS to the loopback-only web port.
 6. Run `./scripts/deploy.sh`. The script validates Compose, takes a database backup before an update, builds the containers, and checks `/healthz`.
 7. Review logs and test Google sign-in before enabling AI workers. Configure real provider keys and allowed model capabilities first; only then set `HOOSH_WORKER_ENABLED=true` and/or `HOOSH_MEDIA_WORKER_ENABLED=true`.
 
