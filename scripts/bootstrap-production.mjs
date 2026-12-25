@@ -12,16 +12,23 @@ if (existsSync(envPath) && !force) {
   process.exit(1);
 }
 const template = readFileSync(`${root}/.env.example`, "utf8");
-const rl = createInterface({ input: stdin, output: stdout });
+const rl = createInterface({ input: stdin, crlfDelay: Infinity });
+const inputLines = rl[Symbol.asyncIterator]();
+async function ask(label) {
+  stdout.write(label);
+  const next = await inputLines.next();
+  if (next.done) throw new Error("Input ended before all required values were provided.");
+  return String(next.value).trim();
+}
 try {
-  const domainInput = (await rl.question("Public domain (without https://): ")).trim().toLowerCase();
+  const domainInput = (await ask("Public domain (without https://): ")).toLowerCase();
   let domain = domainInput;
   if (domain.startsWith("https://")) domain = domain.slice(8);
   else if (domain.startsWith("http://")) domain = domain.slice(7);
   if (domain.endsWith("/")) domain = domain.slice(0, -1);
   if (!domain || /[^a-z0-9.-]/.test(domain) || !domain.includes(".")) throw new Error("A valid public domain is required.");
-  const clientId = (await rl.question("Google OAuth Client ID: ")).trim();
-  const clientSecret = (await rl.question("Google OAuth Client Secret: ")).trim();
+  const clientId = await ask("Google OAuth Client ID: ");
+  const clientSecret = await ask("Google OAuth Client Secret: ");
   if (!clientId || !clientSecret) throw new Error("Google OAuth Client ID and Client Secret are required.");
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const privateB64 = privateKey.export({ format: "der", type: "pkcs8" }).toString("base64");
