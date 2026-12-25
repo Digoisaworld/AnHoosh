@@ -22,6 +22,7 @@ jobs:
       - name: Validate operational scripts
         run: |
           node --check scripts/bootstrap-production.mjs
+          node --check scripts/enable-chat-worker.mjs
           bash -n scripts/backup-db.sh scripts/deploy.sh
           tmpdir=$(mktemp -d)
           cp .env.example "$tmpdir/.env.example"

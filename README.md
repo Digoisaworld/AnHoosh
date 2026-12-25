@@ -45,7 +45,7 @@ pnpm --filter @anhoosh/hoosh-service build
 4. In Google Cloud Console, register the exact redirect URI printed by the bootstrap script. Configure the OAuth consent screen and authorized domain.
 5. The bootstrap script writes `ANHOOSH_DOMAIN` and `ACME_EMAIL`; the production Compose profile starts the bundled Caddy container, which obtains TLS certificates and proxies HTTPS to the loopback-only web port.
 6. Run `./scripts/deploy.sh`. The script validates Compose, takes a database backup before an update, builds the containers, and checks `/healthz`.
-7. Review logs and test Google sign-in before enabling AI workers. Configure real provider keys and allowed model capabilities first; only then set `HOOSH_WORKER_ENABLED=true` and/or `HOOSH_MEDIA_WORKER_ENABLED=true`.
+7. Review logs and test Google sign-in. To activate text chat with one provider, run `node scripts/enable-chat-worker.mjs`; it stores the selected API key and exact model ID in `.env` (mode `0600`) and starts only the chat worker. The media worker remains off until Gemini media models and their allowed capabilities are configured in the admin provider settings.
 
 ### Operations
 
