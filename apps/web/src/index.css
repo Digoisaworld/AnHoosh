@@ -9293,3 +9293,5 @@ button { font-weight: 700; }
   animation: ab-pulse 1.4s ease-in-out infinite;
   box-shadow: 0 0 0 6px rgba(232,53,78,0.15);
 }
+
+:root { --w-header: 0px; }

@@ -9461,3 +9461,5 @@ button { font-weight: 700; }
 @keyframes anp-ptr-spin {
   to { transform: rotate(360deg); }
 }
+
+:root { --w-header: 0px; }
