@@ -22,7 +22,8 @@ try {
   if (!["openai", "gemini"].includes(provider)) throw new Error("Choose openai or gemini.");
   const apiKey = await ask(`${provider} API key: `);
   const model = await ask("Exact model ID enabled for this API key: ");
-  if (!apiKey || /[\\r\\n\\t ]/.test(apiKey) || !model || /[\\r\\n\\t ]/.test(model)) throw new Error("API key and model ID are required; whitespace is not allowed.");
+  const hasWhitespace = (value) => [...value].some((char) => char.charCodeAt(0) <= 32);
+  if (!apiKey || hasWhitespace(apiKey) || !model || hasWhitespace(model)) throw new Error("API key and model ID are required; whitespace is not allowed.");
   let content = readFileSync(envPath, "utf8");
   const values = provider === "openai"
     ? { OPENAI_API_KEY: apiKey, OPENAI_MODEL: model, HOOSH_WORKER_ENABLED: "true" }
