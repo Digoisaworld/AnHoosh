@@ -9,7 +9,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 - `services/hoosh`: independent Fastify API and background workers.
 - `databases/hoosh`: Hoosh database initialization scripts.
 - `infrastructure/nginx`: standalone web/API reverse proxy.
-- `docker-compose.yml`: isolated local deployment stack.
+- `docker-compose.yml`: isolated local deployment stack plus an optional production Caddy HTTPS gateway.
 
 ## Current extraction status
 
@@ -40,7 +40,7 @@ pnpm --filter @anhoosh/hoosh-service build
 ## Production deployment
 
 1. Provision a separate VPS for AnHoosh. Do not reuse the AnPardaz production database, Docker network, or `.env`.
-2. Install Docker Engine with the Compose plugin, Git, and Caddy on the VPS. Allow inbound TCP 80/443; keep PostgreSQL private.
+2. Install Docker Engine with the Compose plugin and Git on the VPS. Caddy runs as an isolated production-profile container. Allow inbound TCP 80/443; keep PostgreSQL private.
 3. Clone this repository and run `node scripts/bootstrap-production.mjs`. It generates independent Ed25519 signing keys and strong random secrets, asks for the domain and Google OAuth credentials, and writes `.env` with mode `0600`.
 4. In Google Cloud Console, register the exact redirect URI printed by the bootstrap script. Configure the OAuth consent screen and authorized domain.
 5. Copy `infrastructure/Caddyfile` to your Caddy configuration and set `ANHOOSH_DOMAIN` and `ACME_EMAIL`. Caddy terminates HTTPS and proxies to the loopback-only web port.

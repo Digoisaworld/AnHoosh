@@ -73,6 +73,8 @@ jobs:
           OAUTH_STATE_SECRET: ci-oauth-state-secret-which-is-long-enough
           OAUTH_COOKIE_SECURE: "false"
           HOOSH_INTERNAL_TOKEN: ci-internal-token-which-is-long-enough
+          ANHOOSH_DOMAIN: example.test
+          ACME_EMAIL: ci@example.test
           HOOSH_WORKER_ENABLED: "false"
           HOOSH_MEDIA_WORKER_ENABLED: "false"
         run: |
