@@ -1,0 +1,106 @@
+name: anhoosh
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-anhoosh}
+      POSTGRES_USER: ${POSTGRES_USER:-anhoosh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - anhoosh_postgres:/var/lib/postgresql/data
+      - ./databases/hoosh:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anhoosh} -d ${POSTGRES_DB:-anhoosh}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [anhoosh]
+
+  hoosh-api:
+    build:
+      context: .
+      dockerfile: services/hoosh/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4008
+      DATABASE_URL: postgresql://${POSTGRES_USER:-anhoosh}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-anhoosh}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      TRUST_PROXY: "true"
+      IDENTITY_ISSUER: ${IDENTITY_ISSUER:-anhoosh}
+      IDENTITY_PUBLIC_KEY_B64: ${IDENTITY_PUBLIC_KEY_B64:?Google OAuth identity key not configured yet}
+      HOOSH_INTERNAL_TOKEN: ${HOOSH_INTERNAL_TOKEN:?Set HOOSH_INTERNAL_TOKEN in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_COMPAT_API_KEY: ${AI_COMPAT_API_KEY:-}
+      AI_COMPAT_BASE_URL: ${AI_COMPAT_BASE_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4008/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [anhoosh]
+
+  hoosh-worker:
+    build:
+      context: .
+      dockerfile: services/hoosh/Dockerfile
+    command: ["node", "dist/workers/hoosh.js"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-anhoosh}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-anhoosh}
+      HOOSH_WORKER_ENABLED: ${HOOSH_WORKER_ENABLED:-false}
+      HOOSH_WORKER_INTERVAL_MS: ${HOOSH_WORKER_INTERVAL_MS:-1000}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_COMPAT_API_KEY: ${AI_COMPAT_API_KEY:-}
+      AI_COMPAT_BASE_URL: ${AI_COMPAT_BASE_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [anhoosh]
+
+  hoosh-media-worker:
+    build:
+      context: .
+      dockerfile: services/hoosh/Dockerfile
+    command: ["node", "dist/workers/hoosh-media.js"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-anhoosh}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-anhoosh}
+      HOOSH_MEDIA_WORKER_ENABLED: ${HOOSH_MEDIA_WORKER_ENABLED:-false}
+      HOOSH_MEDIA_WORKER_INTERVAL_MS: ${HOOSH_MEDIA_WORKER_INTERVAL_MS:-1000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [anhoosh]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${ANHOOSH_HTTP_PORT:-8080}:80"
+    depends_on:
+      hoosh-api:
+        condition: service_healthy
+    networks: [anhoosh]
+
+volumes:
+  anhoosh_postgres:
+
+networks:
+  anhoosh:
+    name: anhoosh

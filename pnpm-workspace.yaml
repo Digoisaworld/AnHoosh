@@ -1,7 +1,6 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "services/*"
+  - "apps/web"
+  - "services/hoosh"
 
 allowBuilds:
   esbuild: true

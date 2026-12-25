@@ -105,8 +105,8 @@ function modelFromProvider(provider:any, modelId:string): AIModel {
 let CONVERSATIONS_CACHE: Conversation[] = [];
 let PROJECTS_CACHE: Project[] = [];
 
-const apiBase = (import.meta.env.VITE_PLATFORM_API_URL || "/api").replace(/\/$/,"");
-const authToken = () => localStorage.getItem("anpardaz:accessToken");
+const apiBase = (import.meta.env.VITE_HOOSH_API_URL || "/api").replace(/\/$/,"");
+const authToken = () => localStorage.getItem("anhoosh:accessToken");
 async function hooshApi(path:string, init:RequestInit={}) {
   const token=authToken();
   if(!token) throw new Error("AUTH_REQUIRED");

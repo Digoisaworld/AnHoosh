@@ -1,9 +1,13 @@
 {
-  "name": "anpardaz-platform",
+  "name": "anhoosh-standalone",
   "private": true,
   "version": "1.0.0",
   "packageManager": "pnpm@11.24.0",
-  "engines": {
-    "node": ">=24"
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @anhoosh/web dev",
+    "build": "pnpm --filter @anhoosh/web build && pnpm --filter @anhoosh/hoosh-service build",
+    "build:web": "pnpm --filter @anhoosh/web build",
+    "build:api": "pnpm --filter @anhoosh/hoosh-service build"
   }
 }
