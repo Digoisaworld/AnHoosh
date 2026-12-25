@@ -12,8 +12,9 @@ fi
 git pull --ff-only origin main
 docker compose build
 docker compose up -d --remove-orphans
+WEB_BIND="$(docker compose port web 80)"
 for attempt in $(seq 1 40); do
-  if curl -fsS http://127.0.0.1:${ANHOOSH_HTTP_PORT:-8080}/healthz >/dev/null; then
+  if curl -fsS "http://${WEB_BIND}/healthz" >/dev/null; then
     echo "AnHoosh deployment is healthy."
     exit 0
   fi

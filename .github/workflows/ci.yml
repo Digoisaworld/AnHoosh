@@ -19,6 +19,10 @@ jobs:
           node-version: 24
       - name: Install
         run: pnpm install --no-frozen-lockfile
+      - name: Validate operational scripts
+        run: |
+          node --check scripts/bootstrap-production.mjs
+          bash -n scripts/backup-db.sh scripts/deploy.sh
       - name: Build responsive web app
         run: pnpm --filter @anhoosh/web build
       - name: Build mobile web shell
