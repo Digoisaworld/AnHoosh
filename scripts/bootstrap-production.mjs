@@ -28,7 +28,8 @@ try {
   if (domain.endsWith("/")) domain = domain.slice(0, -1);
   if (!domain || /[^a-z0-9.-]/.test(domain) || !domain.includes(".")) throw new Error("A valid public domain is required.");
   const acmeEmail = await ask("Email for HTTPS certificate notices: ");
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(acmeEmail)) throw new Error("A valid certificate contact email is required.");
+  const emailDomain = acmeEmail.split("@")[1];
+  if (!acmeEmail.includes("@") || !emailDomain || !emailDomain.includes(".") || acmeEmail.includes(" ")) throw new Error("A valid certificate contact email is required.");
   const clientId = await ask("Google OAuth Client ID: ");
   const clientSecret = await ask("Google OAuth Client Secret: ");
   if (!clientId || !clientSecret) throw new Error("Google OAuth Client ID and Client Secret are required.");
