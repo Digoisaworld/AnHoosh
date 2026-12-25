@@ -5,7 +5,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 ## Repository layout
 
 - `apps/web`: independent responsive web application (React + Vite).
-- `apps/mobile`: preserved mobile UI source from the original product; it is not yet a native Android/iOS application and is not part of the current build.
+- `apps/mobile`: independent mobile-first web shell (React + Vite), prepared for PWA/Capacitor work; this is not yet a native Android/iOS binary.
 - `services/hoosh`: independent Fastify API and background workers.
 - `databases/hoosh`: Hoosh database initialization scripts.
 - `infrastructure/nginx`: standalone web/API reverse proxy.
@@ -14,7 +14,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 ## Current extraction status
 
 - UI, API, worker and database baseline copied into this repository.
-- Web entrypoint and Vite configuration replaced with standalone configuration; Figma Make runtime files are no longer required for the web build.
+- Both web entrypoints and Vite configurations are standalone; Figma Make runtime files are not required.
 - API package namespace changed to `@anhoosh/hoosh-service`.
 - Frontend API base is `VITE_HOOSH_API_URL` (defaults to `/api`).
 - Frontend token key is `anhoosh:accessToken`; standalone Google OAuth/token issuance is not implemented yet.
@@ -32,6 +32,7 @@ AnHoosh is being extracted into an independently deployable application. The ori
 ```bash
 pnpm install --no-frozen-lockfile
 pnpm --filter @anhoosh/web build
+pnpm --filter @anhoosh/mobile build
 pnpm --filter @anhoosh/hoosh-service build
 ```
 

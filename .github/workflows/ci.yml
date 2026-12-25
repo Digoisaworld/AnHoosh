@@ -19,7 +19,9 @@ jobs:
           node-version: 24
       - name: Install
         run: pnpm install --no-frozen-lockfile
-      - name: Build web
+      - name: Build responsive web app
         run: pnpm --filter @anhoosh/web build
-      - name: Build API
+      - name: Build mobile web shell
+        run: pnpm --filter @anhoosh/mobile build
+      - name: Build API and workers
         run: pnpm --filter @anhoosh/hoosh-service build
