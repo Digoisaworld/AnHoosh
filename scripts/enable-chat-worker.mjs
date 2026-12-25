@@ -22,7 +22,7 @@ try {
   if (!["openai", "gemini"].includes(provider)) throw new Error("Choose openai or gemini.");
   const apiKey = await ask(`${provider} API key: `);
   const model = await ask("Exact model ID enabled for this API key: ");
-  if (!apiKey || /\\s/.test(apiKey) || !model || /\\s/.test(model)) throw new Error("API key and model ID are required; whitespace is not allowed.");
+  if (!apiKey || /[\\r\\n\\t ]/.test(apiKey) || !model || /[\\r\\n\\t ]/.test(model)) throw new Error("API key and model ID are required; whitespace is not allowed.");
   let content = readFileSync(envPath, "utf8");
   const values = provider === "openai"
     ? { OPENAI_API_KEY: apiKey, OPENAI_MODEL: model, HOOSH_WORKER_ENABLED: "true" }
@@ -30,7 +30,7 @@ try {
   for (const [key, value] of Object.entries(values)) {
     const pattern = new RegExp(`^${key}=.*$`, "m");
     if (pattern.test(content)) content = content.replace(pattern, `${key}=${value}`);
-    else content += `\\n${key}=${value}`;
+    else throw new Error(`Missing ${key} in .env; restore it from .env.example first.`);
   }
   writeFileSync(envPath, content, { mode: 0o600 });
   chmodSync(envPath, 0o600);

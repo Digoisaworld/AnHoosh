@@ -12,6 +12,7 @@ fi
 git pull --ff-only origin main
 docker compose build
 docker compose --profile production up -d --remove-orphans
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/005_anhoosh_standalone_ai_prompt.sql'
 WEB_BIND="$(docker compose port web 80)"
 for attempt in $(seq 1 40); do
   if curl -fsS "http://${WEB_BIND}/healthz" >/dev/null; then
