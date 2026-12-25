@@ -105,8 +105,10 @@ let CONVERSATIONS_CACHE: Conversation[] = [];
 let PROJECTS_CACHE: Project[] = [];
 
 const apiBase = (import.meta.env.VITE_HOOSH_API_URL || "/api").replace(/\/$/,"");
-const authToken = () => localStorage.getItem("anhoosh:accessToken");
+const authToken = () => localStorage.getItem("anhoosh:accessToken") || localStorage.getItem("anhoosh:guestToken");
 async function hooshApi(path:string, init:RequestInit={}) {
+  const accountToken=localStorage.getItem("anhoosh:accessToken");
+  if(path.startsWith("/v1/hoosh/media")&&!accountToken){window.dispatchEvent(new Event("anhoosh:auth-required"));throw new Error("GOOGLE_SIGN_IN_REQUIRED");}
   const token=authToken();
   if(!token) throw new Error("AUTH_REQUIRED");
   const headers=new Headers(init.headers);
@@ -120,6 +122,7 @@ async function hooshApi(path:string, init:RequestInit={}) {
 
 async function hooshMediaBlob(id:string){
   const token=authToken(); if(!token) throw new Error("AUTH_REQUIRED");
+  if(!localStorage.getItem("anhoosh:accessToken")){window.dispatchEvent(new Event("anhoosh:auth-required"));throw new Error("GOOGLE_SIGN_IN_REQUIRED");}
   const res=await fetch(`${apiBase}/v1/hoosh/media/${id}/content`,{headers:{Authorization:`Bearer ${token}`}});
   if(!res.ok) throw new Error(`MEDIA_HTTP_${res.status}`);
   return URL.createObjectURL(await res.blob());

@@ -106,8 +106,10 @@ let CONVERSATIONS_CACHE: Conversation[] = [];
 let PROJECTS_CACHE: Project[] = [];
 
 const apiBase = (import.meta.env.VITE_HOOSH_API_URL || "/api").replace(/\/$/,"");
-const authToken = () => localStorage.getItem("anhoosh:accessToken");
+const authToken = () => localStorage.getItem("anhoosh:accessToken") || localStorage.getItem("anhoosh:guestToken");
 async function hooshApi(path:string, init:RequestInit={}) {
+  const accountToken=localStorage.getItem("anhoosh:accessToken");
+  if(path.startsWith("/v1/hoosh/media")&&!accountToken){window.dispatchEvent(new Event("anhoosh:auth-required"));throw new Error("GOOGLE_SIGN_IN_REQUIRED");}
   const token=authToken();
   if(!token) throw new Error("AUTH_REQUIRED");
   const headers=new Headers(init.headers);
@@ -121,6 +123,7 @@ async function hooshApi(path:string, init:RequestInit={}) {
 
 async function hooshMediaBlob(id:string){
   const token=authToken(); if(!token) throw new Error("AUTH_REQUIRED");
+  if(!localStorage.getItem("anhoosh:accessToken")){window.dispatchEvent(new Event("anhoosh:auth-required"));throw new Error("GOOGLE_SIGN_IN_REQUIRED");}
   const res=await fetch(`${apiBase}/v1/hoosh/media/${id}/content`,{headers:{Authorization:`Bearer ${token}`}});
   if(!res.ok) throw new Error(`MEDIA_HTTP_${res.status}`);
   return URL.createObjectURL(await res.blob());
@@ -899,7 +902,7 @@ export default function WebHooshProduction({ onNavigate, onAuthRequired }: { onN
 
       <div className="ah-root" dir="rtl" data-refresh={refresh} style={{ display:"flex", flexDirection:"column", height:"calc(100dvh - var(--w-header))", minHeight:560, width:"100%", background:"var(--ah-bg)", fontFamily:"Vazirmatn,sans-serif", position:"relative", overflow:"hidden" }}>
 
-        {!loggedIn && <div style={{position:"absolute",inset:0,zIndex:80,background:"rgba(15,16,32,.92)",backdropFilter:"blur(10px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}><div style={{width:"min(440px,100%)",padding:28,borderRadius:22,background:"var(--ah-surface)",border:"1px solid var(--ah-border)",textAlign:"center",boxShadow:"0 24px 80px rgba(0,0,0,.35)"}}><div style={{fontSize:22,fontWeight:900,marginBottom:10,color:"var(--ah-text)"}}>ورود به آن هوش</div><p style={{fontSize:13,lineHeight:1.9,color:"var(--ah-muted)",margin:"0 0 20px"}}>برای استفاده از گفتگوها، پروژه‌ها، تولید محتوای چندرسانه‌ای و ذخیره تاریخچه، ابتدا وارد حساب آن‌پرداز شوید.</p><button onClick={onAuthRequired} className="ah-send-btn" style={{width:"100%",height:44,background:"#7c3aed",color:"#fff",fontWeight:800,fontFamily:"Vazirmatn"}}>ورود یا ثبت‌نام</button></div></div>}
+        {!loggedIn && <div style={{position:"absolute",inset:0,zIndex:80,background:"rgba(15,16,32,.92)",backdropFilter:"blur(10px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}><div style={{width:"min(440px,100%)",padding:28,borderRadius:22,background:"var(--ah-surface)",border:"1px solid var(--ah-border)",textAlign:"center",boxShadow:"0 24px 80px rgba(0,0,0,.35)"}}><div style={{fontSize:22,fontWeight:900,marginBottom:10,color:"var(--ah-text)"}}>ورود به آن هوش</div><p style={{fontSize:13,lineHeight:1.9,color:"var(--ah-muted)",margin:"0 0 20px"}}>برای تولید موسیقی، تصویر و ویدئو و ذخیره امکانات حساب کاربری، با حساب Google وارد شوید.</p><button onClick={onAuthRequired} className="ah-send-btn" style={{width:"100%",height:44,background:"#7c3aed",color:"#fff",fontWeight:800,fontFamily:"Vazirmatn"}}>ورود یا ثبت‌نام</button></div></div>}
         {/* ── HEADER ── */}
         <header style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 14px", background:"var(--ah-surface)", borderBottom:"1px solid var(--ah-border)", flexShrink:0 }}>
           <button onClick={onBack} style={{ display:"flex",alignItems:"center",gap:4,background:"var(--ah-card)",border:"1px solid var(--ah-border)",borderRadius:11,padding:"6px 10px",cursor:"pointer",color:"var(--ah-muted)",fontSize:11,fontWeight:700,fontFamily:"Vazirmatn",flexShrink:0 }}>
@@ -912,6 +915,8 @@ export default function WebHooshProduction({ onNavigate, onAuthRequired }: { onN
             <span style={{ fontSize:13,fontWeight:800,color:"var(--ah-text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:130 }}>{model.name}</span>
             <Ic n="chevron" s={13} w={2}/>
           </button>
+
+          {!localStorage.getItem("anhoosh:accessToken") && <button onClick={onAuthRequired} style={{height:36,padding:"0 10px",borderRadius:10,border:"1px solid var(--ah-border-acc)",background:"rgba(124,58,237,.14)",color:"#c4b5fd",fontSize:11,fontWeight:800,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"Vazirmatn"}}>ورود با گوگل</button>}
 
           {/* New chat (when in chat) */}
           {inChat && (
