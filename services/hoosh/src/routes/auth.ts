@@ -27,7 +27,7 @@ function cookies(request: FastifyRequest) {
       .split(";")
       .map((part) => part.trim())
       .filter(Boolean)
-      .map((part) => {
+      .map((part): [string, string] => {
         const index = part.indexOf("=");
         return index < 0 ? [part, ""] : [part.slice(0, index), decodeURIComponent(part.slice(index + 1))];
       }),
